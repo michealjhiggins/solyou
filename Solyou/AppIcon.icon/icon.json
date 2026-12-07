@@ -1,0 +1,90 @@
+{
+  "fill-specializations": [
+    {
+      "value": {
+        "solid": "extended-srgb:0.00000,0.00000,0.00000,1.00000"
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "solid": "extended-srgb:0.00000,0.00000,0.00000,1.00000"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "Background",
+      "hidden-specializations": [
+        {
+          "value": false
+        },
+        {
+          "appearance": "dark",
+          "value": false
+        },
+        {
+          "appearance": "tinted",
+          "value": true
+        }
+      ],
+      "layers": [
+        {
+          "name": "Black",
+          "glass": false,
+          "image-name-specializations": [
+            {
+              "value": "background-black.png"
+            },
+            {
+              "appearance": "dark",
+              "value": "background-black.png"
+            }
+          ]
+        }
+      ],
+      "specular": false,
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      }
+    },
+    {
+      "name": "S",
+      "layers": [
+        {
+          "name": "S",
+          "glass": true,
+          "image-name-specializations": [
+            {
+              "value": "s-mark.png"
+            },
+            {
+              "appearance": "dark",
+              "value": "s-mark.png"
+            },
+            {
+              "appearance": "tinted",
+              "value": "s-mark-tinted.png"
+            }
+          ]
+        }
+      ],
+      "lighting": "individual",
+      "shadow": {
+        "kind": "layer-color",
+        "opacity": 0.45
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.08
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "iOS"
+    ]
+  }
+}

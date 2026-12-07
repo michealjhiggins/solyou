@@ -11,7 +11,7 @@ struct UpgradePlaceholderView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Color.black.ignoresSafeArea()
+                SolyouSheetBackground()
                 VStack(spacing: 16) {
                     Text("A fuller universe")
                         .font(.title2.weight(.medium))
@@ -24,6 +24,7 @@ struct UpgradePlaceholderView: View {
                         .foregroundStyle(Palette.muted.color)
                         .multilineTextAlignment(.center)
                 }
+                .quietCard()
                 .padding(32)
             }
             .toolbar {

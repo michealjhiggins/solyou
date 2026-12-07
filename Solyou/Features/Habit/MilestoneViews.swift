@@ -45,16 +45,20 @@ struct MilestoneCelebrationView: View {
                 if let cardURL {
                     ShareLink(item: cardURL) {
                         Text("Share card")
+                            .font(.body.weight(.semibold))
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(GoldButtonStyle())
+                    .modifier(SolyouProminentButton())
                     .accessibilityIdentifier("milestone.share")
                 }
-                Button("Continue", action: onContinue)
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(Palette.gold.color)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .accessibilityIdentifier("milestone.continue")
+                Button(action: onContinue) {
+                    Text("Continue")
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(Palette.gold.color)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .modifier(SolyouGlassButton())
+                .accessibilityIdentifier("milestone.continue")
             }
             .padding(28)
         }

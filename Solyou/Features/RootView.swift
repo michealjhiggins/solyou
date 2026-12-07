@@ -60,9 +60,7 @@ struct RootView: View {
             .tabItem { Label("Settings", systemImage: "slider.horizontal.3") }
             .tag(AppTab.settings)
         }
-        .toolbarBackground(.black, for: .tabBar)
-        .toolbarBackground(.visible, for: .tabBar)
-        .toolbarColorScheme(.dark, for: .tabBar)
+        .modifier(SolyouTabChrome())
         .environment(motion)
         .sheet(isPresented: $showAdd) {
             HabitFormView(habit: nil) {

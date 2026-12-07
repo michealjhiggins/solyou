@@ -78,6 +78,7 @@ struct HabitDetailView: View {
                     }
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .foregroundStyle(Palette.slip.color)
+                    .modifier(SolyouGlassButton(tint: Palette.slip.color))
                 }
                 .padding(20)
             }
@@ -97,15 +98,20 @@ struct HabitDetailView: View {
                 VStack(spacing: 16) {
                     ShareLink(item: shareURL) {
                         Text("Share card")
+                            .font(.body.weight(.semibold))
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(GoldButtonStyle())
+                    .modifier(SolyouProminentButton())
                     Button("Close") { self.shareURL = nil }
+                        .font(.body.weight(.medium))
                         .foregroundStyle(Palette.gold.color)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .modifier(SolyouGlassButton())
                 }
                 .padding(24)
-                .presentationDetents([.height(180)])
-                .presentationBackground(Color.black)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(SolyouSheetBackground())
+                .presentationDetents([.height(230)])
             }
         }
         .confirmationDialog("Remove this habit?", isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -178,6 +184,7 @@ struct HabitDetailView: View {
             stat("Best", value: "\(evaluation.bestStreak)")
             stat("Freezes", value: "\(evaluation.freezesHeld)")
         }
+        .quietCard()
     }
 
     private func stat(_ title: String, value: String) -> some View {
@@ -226,17 +233,22 @@ struct HabitDetailView: View {
                         try? HabitEditing.clearMark(on: habit, day: Clock.today, context: context)
                         onChanged()
                     }
-                    .font(.footnote)
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(Palette.muted.color)
+                    .modifier(SolyouGlassButton())
                 }
             } else {
-                Button("Keep today") {
+                Button {
                     try? HabitEditing.setMark(.completed, on: habit, day: Clock.today, context: context)
                     Haptics.tap()
                     motion.pulse(habit.id)
                     onChanged()
+                } label: {
+                    Text("Keep today")
+                        .font(.body.weight(.semibold))
+                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(GoldButtonStyle())
+                .modifier(SolyouProminentButton())
                 .accessibilityIdentifier("keepToday")
             }
         case .quit:
@@ -248,14 +260,16 @@ struct HabitDetailView: View {
                         try? HabitEditing.clearMark(on: habit, day: Clock.today, context: context)
                         onChanged()
                     }
-                    .font(.footnote)
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(Palette.muted.color)
+                    .modifier(SolyouGlassButton())
                 }
             } else {
                 Button("Log a slip") { confirmSlip = true }
                     .font(.body.weight(.medium))
                     .foregroundStyle(Palette.slip.color)
                     .frame(maxWidth: .infinity, minHeight: 44)
+                    .modifier(SolyouGlassButton(tint: Palette.slip.color))
             }
         }
     }
