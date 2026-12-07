@@ -6,11 +6,7 @@ struct QuietCard: ViewModifier {
     func body(content: Content) -> some View {
         content
             .padding(16)
-            .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(Color.white.opacity(0.08), lineWidth: 1)
-            )
+            .modifier(SolyouGlassBackground(kind: .card))
     }
 }
 
@@ -149,10 +145,13 @@ struct PlanetView: View {
                 .opacity(0.42 + 0.58 * level.brightness)
             if showName {
                 Text(name)
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(Palette.ink.color.opacity(0.88))
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Palette.ink.color)
                     .lineLimit(1)
-                    .frame(width: 84)
+                    .frame(maxWidth: 76)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .modifier(SolyouGlassBackground(kind: .chip))
             }
         }
         .scaleEffect(!reduceMotion && pulse ? 1.14 : 1)

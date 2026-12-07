@@ -50,9 +50,6 @@ struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "SolyouToday", provider: TodayProvider()) { entry in
             TodayWidgetView(entry: entry)
-                .containerBackground(for: .widget) {
-                    Color.black
-                }
         }
         .configurationDisplayName("Today")
         .description("Today's habits and streaks.")
@@ -63,6 +60,7 @@ struct TodayWidget: Widget {
 struct TodayWidgetView: View {
     var entry: TodayEntry
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var renderingMode
 
     private var lines: [WidgetHabitLine] {
         let limit: Int
@@ -74,9 +72,14 @@ struct TodayWidgetView: View {
         return Array(entry.snapshot.lines.prefix(limit))
     }
 
+    /// Full color keeps the space scene. Accented (clear / tinted Home Screen) and vibrant
+    /// drop that scene so the system can lay Liquid Glass or a tint behind the widget.
+    private var keepsFullColorScene: Bool {
+        renderingMode == .fullColor
+    }
+
     var body: some View {
-        ZStack {
-            StarfieldView(animated: false)
+        Group {
             if !entry.snapshot.groupReady {
                 unavailable
             } else if entry.snapshot.lines.isEmpty {
@@ -86,6 +89,21 @@ struct TodayWidgetView: View {
             }
         }
         .widgetURL(URL(string: "\(Brand.urlScheme)://today"))
+        .containerBackground(for: .widget) {
+            if keepsFullColorScene {
+                ZStack {
+                    Color.black
+                    StarfieldView(animated: false)
+                }
+            } else {
+                Color.clear
+            }
+        }
+    }
+
+    private func tone(_ color: Color, secondary: Bool = false) -> Color {
+        if keepsFullColorScene { return color }
+        return secondary ? Color.secondary : Color.primary
     }
 
     private var content: some View {
@@ -110,12 +128,13 @@ struct TodayWidgetView: View {
             Text(Brand.displayName)
                 .font(.caption.weight(.semibold))
                 .tracking(1.2)
-                .foregroundStyle(Palette.gold.color)
+                .foregroundStyle(tone(Palette.gold.color))
             Spacer()
             Text(entry.snapshot.sun.line)
                 .font(.caption2)
-                .foregroundStyle(Palette.muted.color)
+                .foregroundStyle(tone(Palette.muted.color, secondary: true))
                 .lineLimit(1)
+                .widgetAccentable()
         }
     }
 
@@ -125,18 +144,30 @@ struct TodayWidgetView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(line.name)
                     .font(.subheadline.weight(.medium))
-                    .foregroundStyle(Palette.ink.color)
+                    .foregroundStyle(tone(Palette.ink.color))
                     .lineLimit(1)
                 Text(HabitSummary.streakText(kind: line.kind, days: line.streak))
                     .font(.caption2)
-                    .foregroundStyle(Palette.muted.color)
+                    .foregroundStyle(tone(Palette.muted.color, secondary: true))
                     .lineLimit(1)
+                    .widgetAccentable()
             }
             Spacer(minLength: 4)
             if line.kind == .build {
-                Image(systemName: line.settled ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(Palette.gold.color)
+                statusMark(line)
             }
+        }
+    }
+
+    @ViewBuilder
+    private func statusMark(_ line: WidgetHabitLine) -> some View {
+        let symbol = Image(systemName: line.settled ? "checkmark.circle.fill" : "circle")
+            .foregroundStyle(tone(Palette.gold.color))
+            .widgetAccentable(line.settled)
+        if #available(iOS 18, *) {
+            symbol.widgetAccentedRenderingMode(line.settled ? .accentedDesaturated : .desaturated)
+        } else {
+            symbol
         }
     }
 
@@ -145,10 +176,10 @@ struct TodayWidgetView: View {
             Text(Brand.displayName)
                 .font(.caption.weight(.semibold))
                 .tracking(1.2)
-                .foregroundStyle(Palette.gold.color)
+                .foregroundStyle(tone(Palette.gold.color))
             Text("Your universe is quiet.")
                 .font(.subheadline)
-                .foregroundStyle(Palette.ink.color)
+                .foregroundStyle(tone(Palette.ink.color))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
@@ -157,10 +188,11 @@ struct TodayWidgetView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(Brand.displayName)
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(Palette.gold.color)
+                .foregroundStyle(tone(Palette.gold.color))
             Text("Sign both targets into the App Group so today's habits can appear here.")
                 .font(.caption)
-                .foregroundStyle(Palette.muted.color)
+                .foregroundStyle(tone(Palette.muted.color, secondary: true))
+                .widgetAccentable()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }

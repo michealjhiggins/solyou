@@ -25,7 +25,8 @@ struct TodayListView: View {
                         .foregroundStyle(Palette.muted.color)
                         .multilineTextAlignment(.center)
                 }
-                .padding(.horizontal, 32)
+                .quietCard()
+                .padding(.horizontal, 28)
             } else {
                 List {
                     Section {
@@ -55,6 +56,7 @@ struct TodayListView: View {
                 }
                 .accessibilityIdentifier("addHabit")
                 .accessibilityLabel("Add a habit")
+                .modifier(SolyouGlassButton())
             }
         }
         .confirmationDialog(
@@ -148,6 +150,7 @@ struct TodayListView: View {
                 .foregroundStyle(Palette.muted.color)
                 .frame(minHeight: 44)
                 .buttonStyle(.borderless)
+                .modifier(SolyouGlassButton())
                 .accessibilityIdentifier("slip.\(habit.name)")
             }
         }

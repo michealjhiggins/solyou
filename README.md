@@ -33,6 +33,22 @@ The home screen widget is the **Today** widget. After the app and the widget ext
 
 If the group is not available, the app still stores habits privately and the widget explains that the group is missing.
 
+## App icon
+
+The mark is Micheal's S. The file to replace is [`Artwork/s-logo-1024.png`](Artwork/s-logo-1024.png) (1024×1024, S on black, no rounded frame). Then regenerate the derived images:
+
+```sh
+python3 scripts/render_icon.py
+```
+
+That script writes:
+
+- `Solyou/Assets.xcassets/AppIcon.appiconset/AppIcon.png`, a byte copy used as the iOS 17 fallback. The default and dark catalog slots both point at it. `AppIcon-Tinted.png` is the grayscale template for the tinted slot.
+- `Solyou/AppIcon.icon`, the Icon Composer document Xcode 26 uses because `ASSETCATALOG_COMPILER_APPICON_NAME` is `AppIcon`. Layers, back to front: `Assets/background-black.png` (hidden in the tinted appearance, so the system can tint the background) and `Assets/s-mark.png` (the S, orange-to-yellow pixels kept, black knocked out). The tinted appearance swaps the foreground to `Assets/s-mark-tinted.png` (the same shape in white). The S group has Liquid Glass and specular turned on; iOS draws those highlights, they are not painted into the PNG.
+- `Solyou/Assets.xcassets/LaunchMark.imageset`, the same S centered on the black launch screen.
+
+Do not ship a pre-rounded tile. iOS masks the icon.
+
 ## Reminders
 
 Each habit can have a daily local notification. The body is the one-line reason you wrote. Settings also has an evening nudge for build habits that might still be open. The nudge text stays general, because it repeats even when Solyou has not been opened that day. iOS allows a limited number of pending notifications; Solyou schedules the evening nudge plus up to 60 habit reminders.

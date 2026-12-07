@@ -22,6 +22,8 @@ struct HabitFormView: View {
     @State private var attempted = false
     @State private var showSupport = false
 
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
     private static let emojis = [
         "✨", "🍃", "☀️", "🌙", "🔥", "💧", "🌿", "📚", "✍️", "🏃",
         "🧘", "💪", "🚶", "🥗", "☕", "🚭", "💸", "📵", "🧠", "🎯",
@@ -37,7 +39,7 @@ struct HabitFormView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Color.black.ignoresSafeArea()
+                SolyouSheetBackground()
                 Form {
                     Section {
                         TextField("Name", text: $name)
@@ -48,13 +50,7 @@ struct HabitFormView: View {
                                     Button {
                                         emoji = symbol
                                     } label: {
-                                        Text(symbol)
-                                            .font(.title3)
-                                            .frame(width: 40, height: 40)
-                                            .background(
-                                                emoji == symbol ? Palette.gold.color.opacity(0.22) : Color.white.opacity(0.04),
-                                                in: Circle()
-                                            )
+                                        emojiFace(symbol)
                                     }
                                     .buttonStyle(.plain)
                                     .accessibilityIdentifier("emoji.\(symbol)")
@@ -98,12 +94,7 @@ struct HabitFormView: View {
                             Button {
                                 customGoal = true
                             } label: {
-                                Text("Custom")
-                                    .font(.subheadline.weight(.medium))
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 8)
-                                    .foregroundStyle(customGoal ? Color.black : Palette.ink.color)
-                                    .background(customGoal ? Palette.gold.color : Color.white.opacity(0.06), in: Capsule())
+                                chipFace("Custom", selected: customGoal)
                             }
                             .buttonStyle(.plain)
                             .accessibilityIdentifier("goal.custom")
@@ -170,6 +161,7 @@ struct HabitFormView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") { save() }
                         .accessibilityIdentifier("saveHabit")
+                        .modifier(SolyouProminentButton(fallbackToGold: false))
                 }
             }
             .sheet(isPresented: $showSupport) {
@@ -219,15 +211,38 @@ struct HabitFormView: View {
             customGoal = false
             goal = preset
         } label: {
-            Text("\(preset)")
-                .font(.subheadline.weight(.medium))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-                .foregroundStyle(selected ? Color.black : Palette.ink.color)
-                .background(selected ? Palette.gold.color : Color.white.opacity(0.06), in: Capsule())
+            chipFace("\(preset)", selected: selected)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("goal.\(preset)")
+    }
+
+    /// Solid gold remains the selected chip before iOS 26, and whenever transparency is reduced.
+    private var selectedChipIsSolid: Bool {
+        if reduceTransparency { return true }
+        if #available(iOS 26, *) { return false }
+        return true
+    }
+
+    @ViewBuilder
+    private func emojiFace(_ symbol: String) -> some View {
+        let face = Text(symbol)
+            .font(.title3)
+            .frame(width: 40, height: 40)
+        if emoji == symbol {
+            face.modifier(SolyouGlassBackground(kind: .circleSelected))
+        } else {
+            face.background(Color.white.opacity(0.04), in: Circle())
+        }
+    }
+
+    private func chipFace(_ title: String, selected: Bool) -> some View {
+        Text(title)
+            .font(.subheadline.weight(.medium))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
+            .foregroundStyle(selected && selectedChipIsSolid ? Color.black : Palette.ink.color)
+            .modifier(SolyouGlassBackground(kind: selected ? .chipSelected : .chip))
     }
 
     private func load() {

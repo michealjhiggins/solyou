@@ -28,7 +28,7 @@ struct OrbitHomeView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(.hidden, for: .navigationBar)
+        .modifier(SolyouOrbitNavigationChrome())
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 VStack(alignment: .leading, spacing: 1) {
@@ -50,6 +50,7 @@ struct OrbitHomeView: View {
                 }
                 .accessibilityIdentifier("addHabit")
                 .accessibilityLabel("Add a habit")
+                .modifier(SolyouGlassButton())
             }
         }
     }
@@ -84,7 +85,8 @@ struct OrbitHomeView: View {
         let maxRadius = max(minRadius + 28, min(size.width, size.height) * 0.40)
         let showNames = evaluations.count <= 8
 
-        return TimelineView(.animation(minimumInterval: motionEnabled ? 1.0 / 30.0 : 3600, paused: !motionEnabled)) { timeline in
+        return SolyouGlassContainer(spacing: 8) {
+            TimelineView(.animation(minimumInterval: motionEnabled ? 1.0 / 30.0 : 3600, paused: !motionEnabled)) { timeline in
             let time = motionEnabled ? timeline.date.timeIntervalSinceReferenceDate : 0
             ZStack {
                 SunView(presence: presence, diameter: sunDiameter)
@@ -122,12 +124,15 @@ struct OrbitHomeView: View {
                         Text("Add a habit. It takes a place in orbit.")
                             .font(.footnote)
                             .foregroundStyle(Palette.muted.color)
+                            .multilineTextAlignment(.center)
                     }
-                    .padding(.horizontal, 40)
+                    .quietCard()
+                    .padding(.horizontal, 28)
                     .offset(y: sunDiameter / 2 + 72)
                 }
             }
             .frame(width: size.width, height: size.height)
+            }
         }
     }
 }
