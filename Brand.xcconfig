@@ -1,0 +1,20 @@
+// Solyou brand
+// This is the only file to edit when renaming the app.
+// Then run: python3 scripts/generate_brand.py
+// Bundle id, display name, tagline, and the strings below are read from here.
+// The script rewrites SolyouCore/Sources/SolyouCore/Brand.swift so the app,
+// the widget, and tests stay in step with this file.
+
+SOLYOU_DISPLAY_NAME = Solyou
+SOLYOU_TAGLINE = We're building a universe around you.
+SOLYOU_COMPANY = SERPKA
+SOLYOU_MAKER = Micheal Higgins
+SOLYOU_REGION = Australia
+SOLYOU_BUNDLE_ID = com.serpka.solyou
+SOLYOU_APP_GROUP = group.com.serpka.solyou
+SOLYOU_URL_SCHEME = solyou
+SOLYOU_NOTIFICATION_USAGE = Solyou sends the reminders you set for each habit, including the reason you wrote for it.
+
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1
+INFOPLIST_KEY_CFBundleDisplayName = $(SOLYOU_DISPLAY_NAME)
