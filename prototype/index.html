@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Solyou</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='20' r='11' fill='%23f47a12'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #000;
+    color: #fff;
+    overflow: hidden;
+    position: fixed;
+    inset: 0;
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-font-smoothing: antialiased;
+    touch-action: none;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  button, input { font: inherit; color: inherit; }
+  button {
+    -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
+  }
+  p { margin: 0; }
+  [hidden] { display: none !important; }
+
+  #device {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: #000;
+    container-type: inline-size;
+  }
+  @media (min-width: 540px) {
+    #device {
+      width: min(400px, 100vw);
+      height: min(864px, 100dvh);
+      border-radius: 44px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+    }
+  }
+
+  #stars, #gl {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  #stars { z-index: 0; background: #000; }
+  #gl {
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 700ms ease;
+    touch-action: none;
+  }
+  #gl.ready { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    #gl { transition: none; }
+  }
+
+  header {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 22px);
+    left: 0;
+    right: 0;
+    z-index: 3;
+    text-align: center;
+    pointer-events: none;
+  }
+  .mark {
+    font-weight: 500;
+    font-size: 13px;
+    font-size: 3.35cqw;
+    letter-spacing: 0.52em;
+    margin-right: -0.52em;
+    text-transform: uppercase;
+  }
+  .count {
+    font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+    font-weight: 400;
+    font-size: 148px;
+    font-size: 40cqw;
+    line-height: 0.78;
+    letter-spacing: 0.01em;
+    margin-top: 10px;
+  }
+  .count.long { font-size: 112px; font-size: 30cqw; }
+  .count.bump { animation: bump 460ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes bump {
+    0% { transform: scale(1); }
+    42% { transform: scale(1.055); }
+    100% { transform: scale(1); }
+  }
+  .caption {
+    margin-top: 8px;
+    font-weight: 400;
+    font-size: 16px;
+    font-size: 4.15cqw;
+    color: #8d8d8d;
+    letter-spacing: 0.015em;
+  }
+
+  #prompt {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    transform: translate(-50%, -50%);
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    background: none;
+    border: 0;
+    padding: 12px;
+    color: rgba(255, 255, 255, 0.46);
+    letter-spacing: 0.04em;
+    font-size: 14px;
+    font-weight: 400;
+  }
+  #prompt .plus {
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+  }
+  #prompt svg { display: block; }
+
+  .tabbar {
+    position: absolute;
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+    transform: translateX(-50%);
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    gap: 52px;
+    padding: 15px 32px;
+    background: #000;
+    border-radius: 999px;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+  }
+  .tabbar button {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: rgba(255, 255, 255, 0.42);
+    display: grid;
+    place-items: center;
+  }
+  .tabbar button[aria-current="page"] { color: #fff; }
+  .tabbar svg { width: 26px; height: 26px; display: block; }
+
+  #more {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 6px);
+    right: 4px;
+    z-index: 8;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.34);
+    font-size: 20px;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    padding: 0;
+  }
+  #menu {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 50px);
+    right: 12px;
+    z-index: 9;
+    min-width: 172px;
+    background: #0c0c0c;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    padding: 6px;
+  }
+  #menu button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 15px;
+    font-weight: 400;
+  }
+  #menu button:active { background: rgba(255, 255, 255, 0.06); }
+  #menu p {
+    margin: 6px 8px 8px;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 13px;
+  }
+
+  #habits {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    padding: calc(env(safe-area-inset-top, 0px) + 62px) 22px calc(env(safe-area-inset-bottom, 0px) + 116px);
+    transform: translateY(104%);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 480ms cubic-bezier(0.22, 0.8, 0.24, 1), visibility 0s linear 480ms;
+  }
+  #habits.open {
+    transform: translateY(0);
+    visibility: visible;
+    pointer-events: auto;
+    transition: transform 480ms cubic-bezier(0.22, 0.8, 0.24, 1), visibility 0s linear 0s;
+  }
+  .panel-label {
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.46em;
+    margin-right: -0.46em;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .hint {
+    text-align: center;
+    color: rgba(255, 255, 255, 0.38);
+    font-size: 13px;
+    font-weight: 300;
+    margin: 10px 0 6px;
+  }
+  #habit-list {
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    flex: 1;
+    min-height: 0;
+  }
+  .habit {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .swatch { width: 12px; height: 12px; flex: none; display: block; }
+  .name {
+    flex: 1;
+    min-width: 0;
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .hold {
+    --p: 0;
+    position: relative;
+    width: 64px;
+    height: 56px;
+    flex: none;
+    border: 0;
+    border-radius: 18px;
+    background: #242424;
+    color: rgba(255, 255, 255, 0.38);
+    box-shadow:
+      0 8px 0 #070707,
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    transform: translateY(0);
+    transition: transform 90ms ease, box-shadow 90ms ease, background 160ms ease, color 160ms ease;
+    touch-action: none;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .hold.pressing {
+    transform: translateY(8px);
+    box-shadow:
+      0 0 0 #070707,
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .hold-fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--p) * 100%);
+    background: linear-gradient(#ffb15a, #ef6412);
+    pointer-events: none;
+  }
+  .hold .tick { position: relative; z-index: 1; width: 22px; height: 22px; display: block; }
+  .hold[aria-pressed="true"] {
+    background: linear-gradient(#ffb25a, #ef6412);
+    color: #2a1000;
+    box-shadow:
+      0 8px 0 #9a3c0c,
+      inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  }
+  .hold[aria-pressed="true"].pressing {
+    box-shadow: 0 0 0 #9a3c0c, inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+  .hold[aria-pressed="true"] .hold-fill { background: #120800; }
+
+  #add-habit {
+    margin-top: 18px;
+    align-self: center;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.86);
+    border-radius: 999px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    touch-action: manipulation;
+  }
+  #add-habit:disabled {
+    color: rgba(255, 255, 255, 0.36);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  .full-note {
+    margin-top: 16px;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.36);
+    font-size: 13px;
+  }
+
+  #modal {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    background: rgba(0, 0, 0, 0.62);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 18vh 16px 16px;
+  }
+  .sheet {
+    width: min(100%, 360px);
+    background: #0c0c0c;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 20px;
+    padding: 18px 18px 14px;
+  }
+  .sheet-label {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.42em;
+    text-transform: uppercase;
+    margin: 0 0 12px -0.1em;
+    text-align: center;
+  }
+  #habit-name {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 0;
+    padding: 10px 0;
+    font-size: 17px;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+    touch-action: manipulation;
+  }
+  #habit-name::placeholder { color: rgba(255, 255, 255, 0.32); }
+  #habit-name.invalid { animation: shake 280ms ease; border-bottom-color: #fff; }
+  @keyframes shake {
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+  .sheet-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .sheet-actions button {
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 14px;
+    font-size: 15px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.66);
+    touch-action: manipulation;
+  }
+  .sheet-actions .primary {
+    background: #fff;
+    color: #000;
+    padding: 10px 18px;
+  }
+</style>
+</head>
+<body>
+  <div id="device">
+    <canvas id="stars" aria-hidden="true"></canvas>
+    <canvas id="gl" aria-hidden="true"></canvas>
+
+    <header>
+      <p class="mark">Solyou</p>
+      <p class="count" id="count" aria-live="polite">0</p>
+      <p class="caption">days lit</p>
+    </header>
+
+    <button type="button" id="prompt">
+      <span class="plus" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+      </span>
+      <span>Add your first habit</span>
+    </button>
+
+    <nav class="tabbar" aria-label="Primary">
+      <button type="button" id="tab-home" aria-label="Home" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.5"/>
+          <path d="M12 3.1v1.9M12 19v1.9M3.1 12h1.9M19 12h1.9M5.5 5.5l1.35 1.35M17.15 17.15l1.35 1.35M18.5 5.5l-1.35 1.35M6.85 17.15l-1.35 1.35"/>
+        </svg>
+      </button>
+      <button type="button" id="tab-habits" aria-label="Habits">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4.2" y="4.2" width="15.6" height="15.6" rx="3.2"/>
+          <path d="M8 12.2l2.7 2.7L16.4 9.2"/>
+        </svg>
+      </button>
+    </nav>
+
+    <button type="button" id="more" aria-label="Demo controls" aria-expanded="false" aria-controls="menu">⋯</button>
+    <div id="menu" hidden>
+      <div id="menu-main">
+        <button type="button" data-act="next">Next day</button>
+        <button type="button" data-act="miss">Miss a day</button>
+        <button type="button" data-act="reset">Reset</button>
+      </div>
+      <div id="menu-confirm" hidden>
+        <p>Reset the sky?</p>
+        <button type="button" data-act="yes">Reset</button>
+        <button type="button" data-act="no">Cancel</button>
+      </div>
+    </div>
+
+    <section id="habits" inert aria-label="Habits">
+      <p class="panel-label">Habits</p>
+      <p class="hint" id="hint" hidden>Hold a button to mark today</p>
+      <div id="habit-list"></div>
+      <button type="button" id="add-habit">+ Add habit</button>
+      <p class="full-note" id="full-note" hidden>Six habits fill the sky</p>
+    </section>
+
+    <div id="modal" hidden>
+      <form class="sheet" id="habit-form">
+        <p class="sheet-label">New habit</p>
+        <input id="habit-name" name="habit" type="text" maxlength="32" placeholder="Habit name" enterkeyhint="done" autocomplete="off" autocapitalize="sentences">
+        <div class="sheet-actions">
+          <button type="button" id="cancel">Cancel</button>
+          <button type="submit" class="primary">Add</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    try {
+      var saved = JSON.parse(localStorage.getItem("solyou-home-prototype-v1") || "null");
+      if (saved && typeof saved.daysLit === "number") {
+        document.getElementById("count").textContent = String(Math.max(0, Math.floor(saved.daysLit)));
+      }
+    } catch (e) {}
+  </script>
+
+  <script type="module">
+    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+
+    const STORE = "solyou-home-prototype-v1";
+    const MAX_HABITS = 6;
+    const HOLD_MS = 430;
+
+    // Framing. The sun is a unit sphere scaled by SUN_R; the camera crops its lower cap.
+    const SUN_R = 1.62;
+    const FOV = 30;
+    const FILL = 0.96;
+    const CROP = 0.58;
+    const PLANET_R = SUN_R * 0.22;
+    const MAX_SPARKS = 48;
+
+    // NDC slots. x: -1 left … 1 right. y: +1 top … -1 bottom.
+    const SLOTS = {
+      1: [[0.0, 0.1]],
+      2: [[-0.36, 0.16], [0.36, 0.18]],
+      3: [[-0.32, 0.2], [0.34, 0.18], [-0.64, -0.12]],
+      4: [[-0.3, 0.18], [0.34, 0.2], [-0.64, -0.08], [0.66, -0.04]],
+      5: [[-0.74, -0.1], [-0.4, 0.14], [0.02, 0.3], [0.42, 0.12], [0.76, -0.08]],
+      6: [[-0.84, -0.14], [-0.5, 0.06], [-0.18, 0.28], [0.22, 0.16], [0.56, 0.04], [0.84, -0.16]],
+    };
+
+    const PLANET_COLORS = [0x14b5ae, 0x7a42cc, 0x88a624, 0x3a74d8, 0xde5688, 0x5a60e4];
+    const FIRE = [
+      [1.0, 0.78, 0.12],
+      [1.0, 0.62, 0.06],
+      [1.0, 0.5, 0.03],
+      [1.0, 0.42, 0.02],
+      [0.96, 0.32, 0.02],
+      [0.8, 0.16, 0.02],
+      [1.0, 0.55, 0.04],
+      [1.0, 0.46, 0.025],
+    ];
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const device = document.getElementById("device");
+    const starsCanvas = document.getElementById("stars");
+    const glCanvas = document.getElementById("gl");
+    const countEl = document.getElementById("count");
+    const promptEl = document.getElementById("prompt");
+    const habitsEl = document.getElementById("habits");
+    const habitList = document.getElementById("habit-list");
+    const hintEl = document.getElementById("hint");
+    const addHabitBtn = document.getElementById("add-habit");
+    const fullNote = document.getElementById("full-note");
+    const modal = document.getElementById("modal");
+    const form = document.getElementById("habit-form");
+    const nameInput = document.getElementById("habit-name");
+    const menu = document.getElementById("menu");
+    const menuMain = document.getElementById("menu-main");
+    const menuConfirm = document.getElementById("menu-confirm");
+    const moreBtn = document.getElementById("more");
+    const tabHome = document.getElementById("tab-home");
+    const tabHabits = document.getElementById("tab-habits");
+    const starCtx = starsCanvas.getContext("2d");
+
+    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+    function uid() {
+      return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);
+    }
+    function easeOutBack(t) {
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * (t - 1) ** 3 + c1 * (t - 1) ** 2;
+    }
+    function hash(n) {
+      const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+      return x - Math.floor(x);
+    }
+    function hexToRgb(hex) {
+      return [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
+    }
+    function energyFromHex(hex) {
+      return hexToRgb(hex).map((v) => Math.min(1, v * 1.08 + 0.06));
+    }
+
+    function loadState() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORE) || "null");
+        if (!data || typeof data !== "object") return null;
+        const habits = [];
+        const source = Array.isArray(data.habits) ? data.habits.slice(0, MAX_HABITS) : [];
+        source.forEach((h, i) => {
+          if (!h || typeof h.name !== "string") return;
+          const name = h.name.trim().replace(/\s+/g, " ").slice(0, 32);
+          if (!name) return;
+          const color = Number.isInteger(h.color) ? ((h.color % 6) + 6) % 6 : habits.length;
+          habits.push({ id: typeof h.id === "string" && h.id ? h.id : uid(), name, color });
+        });
+        const done = {};
+        if (data.done && typeof data.done === "object") {
+          for (const h of habits) if (data.done[h.id]) done[h.id] = true;
+        }
+        const vitality = data.vitality == null ? 1 : clamp(Number(data.vitality) || 0, 0, 1);
+        return {
+          daysLit: Math.max(0, Math.floor(Number(data.daysLit) || 0)),
+          vitality,
+          habits,
+          done,
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    const state = loadState() || { daysLit: 0, vitality: 1, habits: [], done: {} };
+
+    function save() {
+      try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function haptic(ms) {
+      try { if (typeof navigator.vibrate === "function") navigator.vibrate(ms); } catch (e) {}
+    }
+
+    // --- three ---
+    const renderer = new THREE.WebGLRenderer({
+      canvas: glCanvas,
+      alpha: true,
+      antialias: true,
+      powerPreference: "high-performance",
+      stencil: false,
+    });
+    if (!renderer.getContext()) throw new Error("no webgl");
+    renderer.setClearColor(0x000000, 0);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.autoClear = false;
+
+    const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
+    const sunScene = new THREE.Scene();
+    const worldScene = new THREE.Scene();
+
+    const worldAmbient = new THREE.AmbientLight(0xfff7f0, 0.5);
+    const worldKey = new THREE.DirectionalLight(0xffffff, 1.85);
+    worldKey.position.set(-3.4, 6.4, 4.2);
+    const worldFill = new THREE.DirectionalLight(0xe4ecff, 0.32);
+    worldFill.position.set(4.2, -0.6, 3.2);
+    worldScene.add(worldAmbient, worldKey, worldFill);
+
+    function fireColor(i) {
+      const pick = FIRE[Math.floor(hash(i + 2.2) * FIRE.length) % FIRE.length];
+      const j = (hash(i + 9.1) - 0.5) * 0.1;
+      return [
+        clamp(pick[0] + j * 0.25, 0, 1),
+        clamp(pick[1] + j, 0, 1),
+        clamp(pick[2] + j * 0.3, 0, 1),
+      ];
+    }
+    function priorityFor(c, i) {
+      const n1 = Math.sin(c.x * 4.1 + c.y * 2.2 + c.z * 3.4) * 0.5 + 0.5;
+      const n2 = Math.sin(c.x * 11.2 + c.z * 8.4 + i * 0.17) * 0.5 + 0.5;
+      return clamp(n1 * 0.76 + n2 * 0.24, 0, 1);
+    }
+    function faceHeat(priority, vitality) {
+      const edge = 1 - vitality;
+      const t = (priority - edge) / 0.018;
+      if (t >= 1) return 1;
+      if (t <= 0) return 0;
+      return t * t * (3 - 2 * t);
+    }
+
+    const sunGeo = new THREE.IcosahedronGeometry(1, 2);
+    const sunPos = sunGeo.getAttribute("position");
+    const sunFaceCount = sunPos.count / 3;
+    const sunColors = new Float32Array(sunPos.count * 3);
+    sunGeo.setAttribute("aColor", new THREE.BufferAttribute(sunColors, 3));
+    const faces = [];
+    {
+      const v = new THREE.Vector3();
+      for (let i = 0; i < sunFaceCount; i++) {
+        let x = 0, y = 0, z = 0;
+        for (let k = 0; k < 3; k++) {
+          v.fromBufferAttribute(sunPos, i * 3 + k);
+          x += v.x; y += v.y; z += v.z;
+        }
+        const c = new THREE.Vector3(x / 3, y / 3, z / 3);
+        faces.push({
+          priority: priorityFor(c, i),
+          base: fireColor(i),
+          shown: 1,
+          to: 1,
+          at: 0,
+        });
+      }
+    }
+    sunGeo.computeVertexNormals();
+    const sunColorAttr = sunGeo.getAttribute("aColor");
+
+    // Display-referred fire albedo. Lighting stays in view space so the
+    // bright cap holds upper-left while the mesh turns underneath it.
+    const sunMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uLight: { value: new THREE.Vector3(-0.72, 0.86, 0.36).normalize() },
+        uPulse: { value: 0 },
+      },
+      vertexShader: `
+        attribute vec3 aColor;
+        varying vec3 vColor;
+        varying vec3 vNormal;
+        void main() {
+          vColor = aColor;
+          vNormal = normalize(normalMatrix * normal);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vColor;
+        varying vec3 vNormal;
+        uniform vec3 uLight;
+        uniform float uPulse;
+        void main() {
+          vec3 n = normalize(vNormal);
+          vec3 L = normalize(uLight);
+          float ndl = dot(n, L);
+          float key = smoothstep(-0.02, 0.5, ndl);
+          float shade = pow(clamp(key, 0.0, 1.0), 0.8);
+          float front = clamp(dot(n, vec3(0.0, 0.12, 1.0)), 0.0, 1.0);
+          shade = clamp(shade + pow(front, 3.0) * 0.06, 0.0, 1.0);
+          vec3 col = vColor * shade;
+          float hot = pow(clamp(ndl, 0.0, 1.0), 2.6);
+          col += vec3(0.14, 0.07, 0.012) * hot;
+          col += col * uPulse * 0.42;
+          gl_FragColor = vec4(min(col, vec3(1.0)), 1.0);
+        }
+      `,
+    });
+    const sunMesh = new THREE.Mesh(sunGeo, sunMat);
+    sunMesh.frustumCulled = false;
+    const sunPivot = new THREE.Group();
+    sunPivot.add(sunMesh);
+    sunPivot.frustumCulled = false;
+    sunScene.add(sunPivot);
+
+    function glowTexture() {
+      const c = document.createElement("canvas");
+      c.width = c.height = 256;
+      const g = c.getContext("2d");
+      const grd = g.createRadialGradient(128, 128, 18, 128, 128, 124);
+      grd.addColorStop(0, "rgba(255, 176, 64, 0.55)");
+      grd.addColorStop(0.32, "rgba(255, 92, 16, 0.18)");
+      grd.addColorStop(1, "rgba(255, 60, 0, 0)");
+      g.fillStyle = grd;
+      g.fillRect(0, 0, 256, 256);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.magFilter = THREE.LinearFilter;
+      tex.minFilter = THREE.LinearFilter;
+      return tex;
+    }
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowTexture(),
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      opacity: 0.55,
+    }));
+    glow.position.set(0, 0, -0.35);
+    glow.scale.set(SUN_R * 3.1, SUN_R * 3.1, 1);
+    glow.frustumCulled = false;
+    sunScene.add(glow);
+
+    const planetGeo = new THREE.IcosahedronGeometry(1, 1);
+    const hitGeo = new THREE.SphereGeometry(1.48, 10, 8);
+    const hitMat = new THREE.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      colorWrite: false,
+    });
+
+    // A tiny tetrahedron stays readable while it tumbles; a flat triangle vanishes edge-on.
+    const SHARD = new Float32Array([
+      0, 0.72, 0.1,    -0.58, -0.4, 0.2,   0.56, -0.36, 0.16,
+      0, 0.72, 0.1,     0.56, -0.36, 0.16,  0.02, -0.02, -0.58,
+      0, 0.72, 0.1,     0.02, -0.02, -0.58, -0.58, -0.4, 0.2,
+      -0.58, -0.4, 0.2, 0.02, -0.02, -0.58,  0.56, -0.36, 0.16,
+    ]);
+    const sparkMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      depthTest: true,
+      blending: THREE.NormalBlending,
+      vertexShader: `
+        attribute float aAlpha;
+        attribute vec3 aColor;
+        varying float vAlpha;
+        varying vec3 vColor;
+        void main() {
+          vAlpha = aAlpha;
+          vColor = aColor;
+          vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        varying float vAlpha;
+        varying vec3 vColor;
+        void main() {
+          gl_FragColor = vec4(vColor * vAlpha, vAlpha);
+        }
+      `,
+    });
+
+    const planets = new Map();
+    const hitList = [];
+    const _dummy = new THREE.Object3D();
+    const _zero = new THREE.Matrix4().makeScale(0, 0, 0);
+    const _near = new THREE.Vector3();
+    const _far = new THREE.Vector3();
+    const _dir = new THREE.Vector3();
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    let width = 1;
+    let height = 1;
+    let time = 0;
+    let pulse = 0;
+    let sunDirty = true;
+
+    function frameCamera() {
+      const aspect = width / Math.max(1, height);
+      camera.fov = FOV;
+      camera.aspect = aspect;
+      const half = THREE.MathUtils.degToRad(FOV / 2);
+      const camZ = (SUN_R / FILL) / (Math.tan(half) * aspect);
+      const vHalf = camZ * Math.tan(half);
+      const viewBottom = -SUN_R + SUN_R * CROP;
+      const lookY = viewBottom + vHalf;
+      camera.position.set(0, lookY, camZ);
+      camera.up.set(0, 1, 0);
+      camera.lookAt(0, lookY, 0);
+      camera.updateProjectionMatrix();
+      camera.updateMatrixWorld(true);
+    }
+
+    function ndcToWorld(nx, ny, zPlane) {
+      _near.set(nx, ny, 0).unproject(camera);
+      _far.set(nx, ny, 1).unproject(camera);
+      _dir.subVectors(_far, _near);
+      const denom = _dir.z || 1e-6;
+      const t = (zPlane - _near.z) / denom;
+      return new THREE.Vector3(_near.x + _dir.x * t, _near.y + _dir.y * t, zPlane);
+    }
+
+    function writeSunColors() {
+      const arr = sunColorAttr.array;
+      const cool = (1 - state.vitality) * 0.8;
+      for (let i = 0; i < faces.length; i++) {
+        const f = faces[i];
+        const heat = f.shown;
+        let r = f.base[0] * (1 - cool) + 0.48 * cool;
+        let g = f.base[1] * (1 - cool) + 0.045 * cool;
+        let b = f.base[2] * (1 - cool) + 0.015 * cool;
+        const deadR = 0.015, deadG = 0.008, deadB = 0.006;
+        r = r * heat + deadR * (1 - heat);
+        g = g * heat + deadG * (1 - heat);
+        b = b * heat + deadB * (1 - heat);
+        const o = i * 9;
+        for (let k = 0; k < 3; k++) {
+          arr[o + k * 3] = r;
+          arr[o + k * 3 + 1] = g;
+          arr[o + k * 3 + 2] = b;
+        }
+      }
+      sunColorAttr.needsUpdate = true;
+    }
+
+    function applyVitality(next, animate) {
+      state.vitality = clamp(next, 0, 1);
+      const now = performance.now();
+      const changes = [];
+      for (const f of faces) {
+        const target = faceHeat(f.priority, state.vitality);
+        if (!animate) {
+          f.shown = target;
+          f.to = target;
+          f.at = 0;
+        } else if (Math.abs(target - f.to) > 0.02 || Math.abs(target - f.shown) > 0.02) {
+          changes.push({ f, target });
+        } else {
+          f.to = target;
+        }
+      }
+      if (animate) {
+        changes.sort((a, b) => (a.target - a.f.shown) - (b.target - b.f.shown) || a.f.priority - b.f.priority);
+        const step = reduceMotion ? 0 : 16;
+        changes.forEach((c, i) => {
+          c.f.to = c.target;
+          c.f.at = now + i * step;
+        });
+      }
+      sunDirty = true;
+      save();
+    }
+
+    function makeSparks() {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(SHARD.slice(), 3));
+      const alphas = new Float32Array(MAX_SPARKS);
+      const cols = new Float32Array(MAX_SPARKS * 3);
+      const alphaAttr = new THREE.InstancedBufferAttribute(alphas, 1);
+      const colorAttr = new THREE.InstancedBufferAttribute(cols, 3);
+      alphaAttr.setUsage(THREE.DynamicDrawUsage);
+      colorAttr.setUsage(THREE.DynamicDrawUsage);
+      geo.setAttribute("aAlpha", alphaAttr);
+      geo.setAttribute("aColor", colorAttr);
+      const mesh = new THREE.InstancedMesh(geo, sparkMat, MAX_SPARKS);
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.frustumCulled = false;
+      mesh.matrixAutoUpdate = false;
+      const parts = [];
+      for (let i = 0; i < MAX_SPARKS; i++) {
+        parts.push({ alive: false });
+        mesh.setMatrixAt(i, _zero);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+      worldScene.add(mesh);
+      return { mesh, geo, alphas, cols, parts, acc: 0, burst: 0, alphaAttr, colorAttr };
+    }
+
+    function createPlanet(habit, pop) {
+      const hex = PLANET_COLORS[habit.color % PLANET_COLORS.length];
+      const mat = new THREE.MeshLambertMaterial({
+        color: hex,
+        emissive: hex,
+        emissiveIntensity: 0.04,
+        flatShading: true,
+      });
+      const group = new THREE.Group();
+      const mesh = new THREE.Mesh(planetGeo, mat);
+      const hit = new THREE.Mesh(hitGeo, hitMat);
+      hit.userData.id = habit.id;
+      group.add(mesh, hit);
+      worldScene.add(group);
+      hitList.push(hit);
+      const now = performance.now();
+      return {
+        id: habit.id,
+        group,
+        mesh,
+        hit,
+        mat,
+        sparks: makeSparks(),
+        baseColor: new THREE.Color(hex),
+        energy: energyFromHex(hex),
+        hex,
+        bright: state.done[habit.id] ? 1 : 0,
+        brightTarget: state.done[habit.id] ? 1 : 0,
+        born: pop ? now : now - 4000,
+        streamAt: pop ? now + 260 : 0,
+        phase: hash(habit.color + 3) * Math.PI * 2,
+        x: 0, y: 0, z: 0.3,
+        tx: 0, ty: 0, tz: 0.3,
+        placed: false,
+        burst: 0,
+      };
+    }
+
+    function disposePlanet(p) {
+      worldScene.remove(p.group);
+      worldScene.remove(p.sparks.mesh);
+      p.mat.dispose();
+      p.sparks.geo.dispose();
+      const idx = hitList.indexOf(p.hit);
+      if (idx >= 0) hitList.splice(idx, 1);
+    }
+
+    function layoutPlanets() {
+      const n = state.habits.length;
+      const slots = SLOTS[n] || [];
+      state.habits.forEach((h, i) => {
+        const p = planets.get(h.id);
+        const slot = slots[i];
+        if (!p || !slot) return;
+        const z = 0.28 + (i % 3) * 0.06;
+        const pos = ndcToWorld(slot[0], slot[1], z);
+        p.tx = pos.x;
+        p.ty = pos.y;
+        p.tz = z;
+        if (!p.placed) {
+          p.x = pos.x;
+          p.y = pos.y;
+          p.z = z;
+          p.placed = true;
+        }
+      });
+    }
+
+    function syncPlanets(popId) {
+      const keep = new Set(state.habits.map((h) => h.id));
+      for (const [id, p] of planets) {
+        if (!keep.has(id)) {
+          disposePlanet(p);
+          planets.delete(id);
+        }
+      }
+      for (const h of state.habits) {
+        if (!planets.has(h.id)) planets.set(h.id, createPlanet(h, h.id === popId));
+        const p = planets.get(h.id);
+        p.brightTarget = state.done[h.id] ? 1 : 0;
+      }
+      layoutPlanets();
+    }
+
+    function countAlive(s) {
+      let n = 0;
+      for (const sp of s.parts) if (sp.alive) n += 1;
+      return n;
+    }
+
+    function emit(p, burst) {
+      const s = p.sparks;
+      let i = -1;
+      for (let k = 0; k < MAX_SPARKS; k++) {
+        if (!s.parts[k].alive) { i = k; break; }
+      }
+      if (i < 0) return;
+      const sp = s.parts[i];
+      const gp = p.group.position;
+      const ang = Math.random() * Math.PI * 2;
+      const rr = PLANET_R * 0.42 * Math.random();
+      sp.alive = true;
+      sp.age = 0;
+      sp.life = (burst ? 2.1 : 2.6) + Math.random() * 0.7;
+      sp.x = gp.x + Math.cos(ang) * rr;
+      sp.z = gp.z + Math.sin(ang) * rr * 0.45;
+      sp.y = gp.y - PLANET_R * (0.72 + Math.random() * 0.35);
+      const pull = burst ? 1.45 : 1;
+      sp.vx = (gp.x * 0.25 - sp.x) * 0.22 + (Math.random() - 0.5) * 0.16;
+      sp.vy = -(0.42 + Math.random() * 0.28) * pull;
+      sp.vz = (Math.random() - 0.5) * 0.1;
+      sp.rx = Math.random() * 6.28;
+      sp.ry = Math.random() * 6.28;
+      sp.rz = Math.random() * 6.28;
+      sp.srx = (Math.random() - 0.5) * 5.2;
+      sp.sry = (Math.random() - 0.5) * 4.4;
+      sp.srz = (Math.random() - 0.5) * 5.6;
+      const dense = p.bright > 0.62;
+      sp.scale = (burst ? 0.15 : dense ? 0.1 : 0.072) + Math.random() * (burst ? 0.07 : 0.045);
+      sp.sx = 0.75 + Math.random() * 0.55;
+      sp.sy = 0.8 + Math.random() * 0.5;
+      sp.a0 = burst ? 1 : dense ? 0.86 + Math.random() * 0.14 : 0.42 + Math.random() * 0.28;
+      sp.seed = Math.random() * 10;
+      const j = (Math.random() - 0.5) * 0.14;
+      s.cols[i * 3] = clamp(p.energy[0] + j, 0, 1);
+      s.cols[i * 3 + 1] = clamp(p.energy[1] + j * 0.85, 0, 1);
+      s.cols[i * 3 + 2] = clamp(p.energy[2] + j * 0.45, 0, 1);
+      s.colorAttr.needsUpdate = true;
+    }
+
+    function updateSparks(p, dt, now) {
+      const s = p.sparks;
+      const pop = Math.max(0, popAmount(p, now));
+      if (pop > 0.82 && now >= p.streamAt) {
+        s.acc += dt;
+        if (s.acc > 0.55) s.acc = 0.55;
+        const dense = p.bright > 0.62;
+        const interval = dense ? 0.048 : 0.2;
+        const cap = dense ? 40 : 10;
+        while (s.acc >= interval && countAlive(s) < cap) {
+          s.acc -= interval;
+          emit(p, false);
+        }
+        let guard = 0;
+        while (s.burst > 0 && countAlive(s) < MAX_SPARKS && guard < 8) {
+          emit(p, true);
+          s.burst -= 1;
+          guard += 1;
+        }
+      }
+      let dirty = false;
+      const outer = SUN_R * 1.55;
+      const inner = SUN_R * 1.02;
+      for (let i = 0; i < MAX_SPARKS; i++) {
+        const sp = s.parts[i];
+        if (!sp.alive) continue;
+        sp.age += dt;
+        sp.vy -= 0.16 * dt;
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.z += sp.vz * dt;
+        sp.rx += sp.srx * dt;
+        sp.ry += sp.sry * dt;
+        sp.rz += sp.srz * dt;
+        const dist = Math.hypot(sp.x, sp.y, sp.z);
+        if (dist < inner || sp.age >= sp.life) {
+          sp.alive = false;
+          s.alphas[i] = 0;
+          s.mesh.setMatrixAt(i, _zero);
+          dirty = true;
+          continue;
+        }
+        const fadeIn = Math.min(1, sp.age / 0.09);
+        const approach = dist < outer ? Math.max(0, (dist - inner) / (outer - inner)) : 1;
+        s.alphas[i] = fadeIn * approach * sp.a0 * (1 - (sp.age / sp.life) * 0.2);
+        const sway = Math.sin(sp.age * 3.1 + sp.seed) * 0.028;
+        _dummy.position.set(sp.x + sway, sp.y, sp.z);
+        _dummy.rotation.set(sp.rx, sp.ry, sp.rz);
+        const sc = sp.scale * (1 - (sp.age / sp.life) * 0.3);
+        _dummy.scale.set(sc * sp.sx, sc * sp.sy, sc);
+        _dummy.updateMatrix();
+        s.mesh.setMatrixAt(i, _dummy.matrix);
+        dirty = true;
+      }
+      if (dirty) {
+        s.mesh.instanceMatrix.needsUpdate = true;
+        s.alphaAttr.needsUpdate = true;
+      }
+    }
+
+    function popAmount(p, now) {
+      const t = clamp((now - p.born) / 700, 0, 1);
+      if (t >= 1) return 1;
+      return reduceMotion ? t : easeOutBack(t);
+    }
+
+    // --- stars ---
+    const stars = [];
+    for (let i = 0; i < 88; i++) {
+      stars.push({
+        u: Math.random(),
+        v: Math.random(),
+        r: 1.15 + Math.pow(Math.random(), 2.15) * 4.3,
+        rot: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.32,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.45 + Math.random() * 1.7,
+        base: 0.2 + Math.random() * 0.8,
+      });
+    }
+
+    function drawStars() {
+      const w = starsCanvas.clientWidth || width;
+      const h = starsCanvas.clientHeight || height;
+      starCtx.clearRect(0, 0, w, h);
+      starCtx.fillStyle = "#000";
+      starCtx.fillRect(0, 0, w, h);
+      const spinScale = reduceMotion ? 0.15 : 1;
+      for (const s of stars) {
+        const tw = reduceMotion ? 1 : 0.42 + 0.58 * (0.5 + 0.5 * Math.sin(time * s.speed + s.phase));
+        starCtx.save();
+        starCtx.translate(s.u * w, s.v * h);
+        starCtx.rotate(s.rot + time * s.spin * spinScale);
+        starCtx.globalAlpha = s.base * tw;
+        starCtx.fillStyle = "#fff";
+        starCtx.beginPath();
+        starCtx.moveTo(0, -s.r);
+        starCtx.lineTo(s.r * 0.9, s.r * 0.58);
+        starCtx.lineTo(-s.r * 0.9, s.r * 0.58);
+        starCtx.closePath();
+        starCtx.fill();
+        starCtx.restore();
+      }
+    }
+
+    function sizeCanvases() {
+      const rect = device.getBoundingClientRect();
+      width = Math.max(1, Math.round(rect.width));
+      height = Math.max(1, Math.round(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      starsCanvas.width = Math.round(width * dpr);
+      starsCanvas.height = Math.round(height * dpr);
+      starCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(width, height, false);
+      frameCamera();
+      layoutPlanets();
+    }
+
+    // --- ui ---
+    function renderUI() {
+      countEl.textContent = String(state.daysLit);
+      countEl.classList.toggle("long", state.daysLit >= 100);
+      const empty = state.habits.length === 0;
+      promptEl.hidden = !empty;
+      hintEl.hidden = empty;
+      const full = state.habits.length >= MAX_HABITS;
+      addHabitBtn.hidden = full;
+      fullNote.hidden = !full;
+      const scroll = habitList.scrollTop;
+      habitList.replaceChildren();
+      for (const h of state.habits) {
+        const row = document.createElement("div");
+        row.className = "habit";
+        const sw = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        sw.setAttribute("viewBox", "0 0 12 12");
+        sw.setAttribute("class", "swatch");
+        sw.setAttribute("aria-hidden", "true");
+        const tri = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        tri.setAttribute("d", "M6 1.2l4.6 8.6H1.4L6 1.2z");
+        const rgb = hexToRgb(PLANET_COLORS[h.color % 6]);
+        tri.setAttribute("fill", `rgb(${Math.round(rgb[0] * 255)} ${Math.round(rgb[1] * 255)} ${Math.round(rgb[2] * 255)})`);
+        sw.appendChild(tri);
+        const name = document.createElement("div");
+        name.className = "name";
+        name.textContent = h.name;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hold";
+        const done = !!state.done[h.id];
+        btn.setAttribute("aria-pressed", done ? "true" : "false");
+        btn.setAttribute("aria-label", done ? `Mark ${h.name} not done` : `Hold to mark ${h.name} done`);
+        btn.style.setProperty("--p", "0");
+        const fill = document.createElement("span");
+        fill.className = "hold-fill";
+        const tick = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        tick.setAttribute("viewBox", "0 0 24 24");
+        tick.setAttribute("class", "tick");
+        tick.setAttribute("aria-hidden", "true");
+        const mark = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        mark.setAttribute("d", "M5.5 12.4l4.1 4.1L18.6 7.6");
+        mark.setAttribute("fill", "none");
+        mark.setAttribute("stroke", "currentColor");
+        mark.setAttribute("stroke-width", "2.2");
+        mark.setAttribute("stroke-linecap", "round");
+        mark.setAttribute("stroke-linejoin", "round");
+        tick.appendChild(mark);
+        btn.append(fill, tick);
+        bindHold(btn, h.id);
+        row.append(sw, name, btn);
+        habitList.appendChild(row);
+      }
+      habitList.scrollTop = scroll;
+    }
+
+    function bumpCount() {
+      countEl.classList.remove("bump");
+      void countEl.offsetWidth;
+      countEl.classList.add("bump");
+    }
+
+    function showHome() {
+      habitsEl.classList.remove("open");
+      habitsEl.inert = true;
+      tabHome.setAttribute("aria-current", "page");
+      tabHabits.removeAttribute("aria-current");
+    }
+    function showHabits() {
+      habitsEl.classList.add("open");
+      habitsEl.inert = false;
+      tabHabits.setAttribute("aria-current", "page");
+      tabHome.removeAttribute("aria-current");
+      closeMenu();
+    }
+
+    function openMenu() {
+      menuMain.hidden = false;
+      menuConfirm.hidden = true;
+      menu.hidden = false;
+      moreBtn.setAttribute("aria-expanded", "true");
+    }
+    function closeMenu() {
+      menu.hidden = true;
+      menuMain.hidden = false;
+      menuConfirm.hidden = true;
+      moreBtn.setAttribute("aria-expanded", "false");
+    }
+    function openModal() {
+      if (state.habits.length >= MAX_HABITS) return;
+      closeMenu();
+      nameInput.value = "";
+      nameInput.classList.remove("invalid");
+      modal.hidden = false;
+      nameInput.focus();
+    }
+    function closeModal() {
+      modal.hidden = true;
+    }
+
+    function addHabit(name) {
+      const clean = name.trim().replace(/\s+/g, " ").slice(0, 32);
+      if (!clean) {
+        nameInput.classList.remove("invalid");
+        void nameInput.offsetWidth;
+        nameInput.classList.add("invalid");
+        nameInput.focus();
+        return;
+      }
+      if (state.habits.length >= MAX_HABITS) return;
+      const habit = { id: uid(), name: clean, color: state.habits.length % 6 };
+      state.habits.push(habit);
+      save();
+      closeModal();
+      syncPlanets(habit.id);
+      renderUI();
+      showHome();
+    }
+
+    function toggleHabit(id) {
+      const on = !state.done[id];
+      if (on) state.done[id] = true;
+      else delete state.done[id];
+      applyVitality(state.vitality + (on ? 0.05 : -0.05), true);
+      if (on) pulse = 1;
+      const p = planets.get(id);
+      if (p) {
+        p.brightTarget = on ? 1 : 0;
+        if (on) p.burst += 22;
+      }
+      haptic(on ? 14 : 8);
+      save();
+      renderUI();
+    }
+
+    function nextDay() {
+      let doneCount = 0;
+      for (const h of state.habits) if (state.done[h.id]) doneCount += 1;
+      const missed = state.habits.length - doneCount;
+      const gained = doneCount > 0;
+      if (gained) state.daysLit += 1;
+      state.done = {};
+      let v = state.vitality - missed * 0.1 + doneCount * 0.035;
+      if (state.habits.length > 0 && missed === 0) v += 0.05;
+      applyVitality(v, true);
+      syncPlanets();
+      renderUI();
+      if (gained) bumpCount();
+    }
+
+    function missDay() {
+      applyVitality(state.vitality - 0.16, true);
+    }
+
+    function resetAll() {
+      try { localStorage.removeItem(STORE); } catch (e) {}
+      location.reload();
+    }
+
+    function bindHold(btn, id) {
+      let raf = 0;
+      let active = false;
+      let start = 0;
+      const setP = (v) => btn.style.setProperty("--p", String(v));
+      const stop = () => {
+        if (!active) return;
+        active = false;
+        cancelAnimationFrame(raf);
+        btn.classList.remove("pressing");
+        const from = parseFloat(btn.style.getPropertyValue("--p")) || 0;
+        const t0 = performance.now();
+        const back = (now) => {
+          if (btn.getAttribute("aria-pressed") === "true") return;
+          const k = Math.min(1, (now - t0) / 150);
+          setP(from * (1 - k));
+          if (k < 1) requestAnimationFrame(back);
+        };
+        requestAnimationFrame(back);
+      };
+      const step = (now) => {
+        if (!active) return;
+        const p = Math.min(1, (now - start) / HOLD_MS);
+        setP(p);
+        if (p >= 1) {
+          active = false;
+          btn.classList.remove("pressing");
+          toggleHabit(id);
+          return;
+        }
+        raf = requestAnimationFrame(step);
+      };
+      btn.addEventListener("pointerdown", (e) => {
+        if (e.button != null && e.button !== 0) return;
+        e.preventDefault();
+        active = true;
+        start = performance.now();
+        btn.classList.add("pressing");
+        try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+        raf = requestAnimationFrame(step);
+      });
+      btn.addEventListener("pointerup", stop);
+      btn.addEventListener("pointercancel", stop);
+    }
+
+    function pick(clientX, clientY) {
+      if (habitsEl.classList.contains("open") || !modal.hidden) return null;
+      const rect = glCanvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const found = raycaster.intersectObjects(hitList, false);
+      return found.length ? found[0].object.userData.id : null;
+    }
+
+    let down = null;
+    glCanvas.addEventListener("pointerdown", (e) => {
+      down = { x: e.clientX, y: e.clientY };
+      if (!menu.hidden) closeMenu();
+    });
+    glCanvas.addEventListener("pointerup", (e) => {
+      if (!down) return;
+      const dx = e.clientX - down.x;
+      const dy = e.clientY - down.y;
+      down = null;
+      if (dx * dx + dy * dy > 144) return;
+      const id = pick(e.clientX, e.clientY);
+      if (id) toggleHabit(id);
+    });
+    glCanvas.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      glCanvas.style.cursor = pick(e.clientX, e.clientY) ? "pointer" : "default";
+    });
+    glCanvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    promptEl.addEventListener("click", openModal);
+    addHabitBtn.addEventListener("click", openModal);
+    document.getElementById("cancel").addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      addHabit(nameInput.value);
+    });
+    tabHome.addEventListener("click", showHome);
+    tabHabits.addEventListener("click", showHabits);
+    moreBtn.addEventListener("click", () => {
+      if (menu.hidden) openMenu();
+      else closeMenu();
+    });
+    menu.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const act = btn.dataset.act;
+      if (act === "next") { closeMenu(); nextDay(); }
+      else if (act === "miss") { closeMenu(); missDay(); }
+      else if (act === "reset") { menuMain.hidden = true; menuConfirm.hidden = false; }
+      else if (act === "yes") resetAll();
+      else if (act === "no") closeMenu();
+    });
+    document.addEventListener("pointerdown", (e) => {
+      if (menu.hidden) return;
+      if (menu.contains(e.target) || e.target === moreBtn) return;
+      closeMenu();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { closeModal(); closeMenu(); }
+    });
+
+    function update(dt, now) {
+      time += dt;
+      pulse *= Math.exp(-2.8 * dt);
+      if (pulse < 0.004) pulse = 0;
+
+      let heatsMoving = false;
+      sunMat.uniforms.uPulse.value = pulse;
+      for (const f of faces) {
+        if (now < f.at) { heatsMoving = true; continue; }
+        const diff = f.to - f.shown;
+        if (Math.abs(diff) > 0.004) {
+          f.shown += diff * Math.min(1, dt * 12);
+          heatsMoving = true;
+        } else if (f.shown !== f.to) {
+          f.shown = f.to;
+          heatsMoving = true;
+        }
+      }
+      if (heatsMoving || sunDirty) {
+        writeSunColors();
+        sunDirty = false;
+      }
+
+      const spin = reduceMotion ? 0.025 : 0.085;
+      sunMesh.rotation.x = 0.42;
+      sunMesh.rotation.z = 0.22;
+      sunMesh.rotation.y = time * spin;
+      sunPivot.scale.setScalar(SUN_R * (1 + pulse * 0.042));
+      glow.material.opacity = (0.1 + state.vitality * 0.32) * (1 + pulse * 0.55);
+      glow.scale.setScalar(SUN_R * (2.45 + pulse * 0.16));
+
+      const damp = 1 - Math.exp(-5.2 * dt);
+      const bobAmp = reduceMotion ? 0.02 : 0.065;
+      const bobW = reduceMotion ? 0.45 : 1.05;
+      const rotW = reduceMotion ? 0.12 : 0.48;
+      for (const p of planets.values()) {
+        p.x += (p.tx - p.x) * damp;
+        p.y += (p.ty - p.y) * damp;
+        p.z += (p.tz - p.z) * damp;
+        p.bright += (p.brightTarget - p.bright) * Math.min(1, dt * 5.5);
+        const bob = Math.sin(time * bobW + p.phase) * bobAmp;
+        const pop = Math.max(0.0001, popAmount(p, now));
+        const sizeK = 0.9 + 0.1 * p.bright;
+        const crowd = state.habits.length >= 6 ? 0.74 : state.habits.length === 5 ? 0.86 : 1;
+        p.group.position.set(p.x, p.y + bob, p.z);
+        p.group.scale.setScalar(PLANET_R * pop * sizeK * crowd);
+        p.mesh.rotation.y = time * rotW + p.phase;
+        p.mesh.rotation.x = time * rotW * 0.33 + p.phase * 1.4;
+        const lit = 0.32 + 0.68 * p.bright;
+        p.mat.color.copy(p.baseColor).multiplyScalar(lit);
+        p.mat.emissiveIntensity = 0.02 + p.bright * 0.16;
+        updateSparks(p, dt, now);
+      }
+    }
+
+    function render() {
+      renderer.clear(true, true, false);
+      renderer.render(sunScene, camera);
+      renderer.clearDepth();
+      renderer.render(worldScene, camera);
+    }
+
+    let loopOn = false;
+    let last = 0;
+    let frames = 0;
+    function frame(now) {
+      if (document.hidden) { loopOn = false; return; }
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      update(dt, now);
+      drawStars();
+      render();
+      frames += 1;
+      if (frames === 2) glCanvas.classList.add("ready");
+      requestAnimationFrame(frame);
+    }
+    function startLoop() {
+      if (loopOn) return;
+      loopOn = true;
+      last = performance.now();
+      requestAnimationFrame(frame);
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) startLoop();
+    });
+
+    new ResizeObserver(() => sizeCanvases()).observe(device);
+
+    applyVitality(state.vitality, false);
+    writeSunColors();
+    renderUI();
+    requestAnimationFrame(() => {
+      sizeCanvases();
+      syncPlanets(null);
+      startLoop();
+    });
+  </script>
+</body>
+</html>
